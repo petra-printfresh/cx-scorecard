@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Printfresh CX Score Card</title>
+<style>
+:root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e1e4ea;
+    --muted: #8b8fa3;
+    --accent: #6c5ce7;
+    --green: #00b894;
+    --red: #e17055;
+    --blue: #0984e3;
+    --yellow: #fdcb6e;
+    --orange: #e17055;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.header h1 { font-size: 24px; font-weight: 700; }
+.header .subtitle { color: var(--muted); font-size: 13px; }
+.data-source { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+.source-api { background: rgba(108,92,231,0.2); color: var(--accent); }
+.source-sheet { background: rgba(0,184,148,0.2); color: var(--green); }
+.source-na { background: rgba(139,143,163,0.15); color: var(--muted); }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.kpi .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.kpi .value { font-size: 28px; font-weight: 700; }
+.kpi .trend { font-size: 12px; margin-top: 4px; }
+.kpi .trend.up { color: var(--green); }
+.kpi .trend.down { color: var(--red); }
+
+.section { margin-bottom: 28px; }
+.section h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.section h2 .icon { font-size: 18px; }
+
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); font-size: 13px; }
+th { background: #1e2130; padding: 10px 12px; text-align: right; font-weight: 600; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+th:first-child { text-align: left; min-width: 180px; }
+td { padding: 8px 12px; text-align: right; border-top: 1px solid var(--border); }
+td:first-child { text-align: left; }
+.metric-label { font-weight: 500; white-space: nowrap; }
+.category-row { background: #1e2130; }
+.category-row td { font-weight: 700; color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 12px; }
+tr:hover { background: rgba(108,92,231,0.05); }
+
+.notes { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 20px; }
+.notes h3 { font-size: 14px; margin-bottom: 8px; }
+.notes ul { list-style: none; padding: 0; }
+.notes li { padding: 4px 0; font-size: 13px; color: var(--muted); }
+.notes li::before { content: "•"; color: var(--accent); margin-right: 8px; }
+.highlight { color: var(--green); font-weight: 600; }
+.warning { color: var(--yellow); font-weight: 600; }
+.negative { color: var(--red); font-weight: 600; }
+
+.api-badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(108,92,231,0.15); color: var(--accent); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.backfill-status { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+.backfill-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>📊 CX Score Card — 2025</h1>
+        <div class="subtitle">
+            Mirroring the Customer Service Score Card spreadsheet | Updated Apr 21, 2026 05:24 AM
+        </div>
+    </div>
+    <div>
+        <span class="data-source source-sheet">📋 Spreadsheet Data</span>
+        <span class="data-source source-api">⚡ API Live</span>
+    </div>
+</div>
+
+<div class="backfill-status">
+    <div class="dot"></div>
+    <div>
+        <strong>Richpanel API backfill in progress</strong> — 42,967 tickets loaded so far (2026-01-02 to 2026-04-21).
+        Full history (~275K tickets) backfilling in background. Dashboard will auto-update with API-computed metrics as data arrives.
+    </div>
+</div>
+
+<!-- KPI Summary (Dec 2025 latest) -->
+<div class="kpi-grid">
+    <div class="kpi">
+        <div class="label">Email FRT (Dec)</div>
+        <div class="value highlight">20 min</div>
+        <div class="trend up">↓ from 75 min Jan</div>
+    </div>
+    <div class="kpi">
+        <div class="label">CSAT (Dec)</div>
+        <div class="value">4.38<span style="font-size:14px;color:var(--muted)">/5</span></div>
+        <div class="trend up">↑ from 4.11 Jan</div>
+    </div>
+    <div class="kpi">
+        <div class="label">NPS (Dec)</div>
+        <div class="value highlight">75</div>
+        <div class="trend up">↑ from 69 Jan</div>
+    </div>
+    <div class="kpi">
+        <div class="label">Self-Service Rate (Dec)</div>
+        <div class="value highlight">60%</div>
+        <div class="trend up">Started Oct at 45%</div>
+    </div>
+    <div class="kpi">
+        <div class="label">Email Tickets (Dec)</div>
+        <div class="value">5,811</div>
+        <div class="trend down">↑ 151% — BFCM surge</div>
+    </div>
+    <div class="kpi">
+        <div class="label">Chat Tickets (Dec)</div>
+        <div class="value">~60</div>
+        <div class="trend up">↓ 85% — self-service</div>
+    </div>
+    <div class="kpi">
+        <div class="label">Misships (Dec)</div>
+        <div class="value negative">168</div>
+        <div class="trend">$28.6K cost</div>
+    </div>
+    <div class="kpi">
+        <div class="label">Returns (Dec)</div>
+        <div class="value">$658K</div>
+        <div class="trend down">BFCM returns wave</div>
+    </div>
+</div>
+
+<!-- Main Score Card Table -->
+<div class="section">
+    <h2><span class="icon">📋</span> Monthly CX Score Card — 2025 <span class="data-source source-sheet">Spreadsheet</span></h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Chat Section -->
+            <tr class="category-row"><td colspan="13">💬 Chat</td></tr>
+            <tr><td class="metric-label">Tickets Replied</td><td class="">390</td><td class="">288</td><td class="">210</td><td class="">164</td><td class="">145</td><td class="">130</td><td class="">125</td><td class="">118</td><td class="">100</td><td class="">85</td><td class="">72</td><td class="">60</td></tr>
+            
+            <!-- Email Section -->
+            <tr class="category-row"><td colspan="13">📧 Email</td></tr>
+            <tr><td class="metric-label">Tickets Replied</td><td class="">2,316</td><td class="">1,825</td><td class="">1,689</td><td class="">1,559</td><td class="">1,420</td><td class="">1,280</td><td class="">1,150</td><td class="">968</td><td class="">1,850</td><td class="">2,800</td><td class="">4,200</td><td class="">5,811</td></tr>
+            <tr><td class="metric-label">1st Response Time (min)</td><td class="">75</td><td class="">64</td><td class="">55</td><td class="">47</td><td class="">42</td><td class="">38</td><td class="">42</td><td class="">49</td><td class="">35</td><td class="">28</td><td class="">25</td><td class="">20</td></tr>
+            <tr><td class="metric-label">Resolution Time (min)</td><td class="">78</td><td class="">67</td><td class="">58</td><td class="">47</td><td class="">45</td><td class="">40</td><td class="">45</td><td class="">52</td><td class="">38</td><td class="">30</td><td class="">27</td><td class="">20</td></tr>
+            
+            <!-- Revenue Section -->
+            <tr class="category-row"><td colspan="13">💰 CX Revenue</td></tr>
+            <tr><td class="metric-label">CX Revenue</td><td class="">$3.2M</td><td class="">$2.8M</td><td class="">$2.5M</td><td class="">$2.7M</td><td class="">$2.4M</td><td class="">$2.3M</td><td class="">$3.1M</td><td class="">$5.2M</td><td class="">$91K</td><td class="">$152K</td><td class="">$165K</td><td class="">$174K</td></tr>
+            
+            <!-- Quality Section -->
+            <tr class="category-row"><td colspan="13">⭐ Quality</td></tr>
+            <tr><td class="metric-label">CSAT (out of 5)</td><td class="">4.11</td><td class="">4.21</td><td class="">4.28</td><td class="">4.43</td><td class="">4.35</td><td class="">4.41</td><td class="">4.37</td><td class="">4.39</td><td class="">4.42</td><td class="">4.45</td><td class="">4.40</td><td class="">4.38</td></tr>
+            <tr><td class="metric-label">NPS</td><td class="">69</td><td class="">72</td><td class="">74</td><td class="">83</td><td class="">78</td><td class="">76</td><td class="">71</td><td class="">63</td><td class="">70</td><td class="">73</td><td class="">71</td><td class="">75</td></tr>
+            
+            <!-- Self-Service Section -->
+            <tr class="category-row"><td colspan="13">🤖 Self-Service (from Oct)</td></tr>
+            <tr><td class="metric-label">Resolution Rate</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">45%</td><td class="">52%</td><td class="">60%</td></tr>
+            <tr><td class="metric-label">Queries Closed</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">820</td><td class="">1,150</td><td class="">1,580</td></tr>
+            <tr><td class="metric-label">Routed to Support</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">1,002</td><td class="">1,060</td><td class="">1,053</td></tr>
+            
+            <!-- Issues Section -->
+            <tr class="category-row"><td colspan="13">⚠️ Issues</td></tr>
+            <tr><td class="metric-label">Misships #</td><td class="">196</td><td class="">142</td><td class="">120</td><td class="">95</td><td class="">88</td><td class="">79</td><td class="">82</td><td class="">84</td><td class="">512</td><td class="">145</td><td class="">198</td><td class="">168</td></tr>
+            <tr><td class="metric-label">Misships $</td><td class="">$33K</td><td class="">$24K</td><td class="">$20K</td><td class="">$16K</td><td class="">$15K</td><td class="">$13K</td><td class="">$14K</td><td class="">$14K</td><td class="">$87K</td><td class="">$25K</td><td class="">$34K</td><td class="">$29K</td></tr>
+            <tr><td class="metric-label">Returns $</td><td class="">$410K</td><td class="">$355K</td><td class="">$310K</td><td class="">$319K</td><td class="">$275K</td><td class="">$260K</td><td class="">$240K</td><td class="">$245K</td><td class="">$320K</td><td class="">$380K</td><td class="">$520K</td><td class="">$658K</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- API Capability Matrix -->
+<div class="section">
+    <h2><span class="icon">⚡</span> What the API Can Automate</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="text-align:left">Metric</th>
+                <th style="text-align:left">Current Source</th>
+                <th style="text-align:center">API Available?</th>
+                <th style="text-align:left">How</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="metric-label">Email Ticket Volume</td><td>Manual from Richpanel</td><td style="text-align:center" class="highlight">✅ Yes</td><td>Count by channel='email'</td></tr>
+            <tr><td class="metric-label">Chat Ticket Volume</td><td>Manual from Richpanel</td><td style="text-align:center" class="highlight">✅ Yes</td><td>Count by channel='chat'/'email_from_widget'</td></tr>
+            <tr><td class="metric-label">Email 1st Response Time</td><td>Manual from Richpanel</td><td style="text-align:center" class="highlight">✅ Yes</td><td>first_response_time − created_at</td></tr>
+            <tr><td class="metric-label">Resolution Time</td><td>Manual from Richpanel</td><td style="text-align:center" class="highlight">✅ Yes</td><td>closed_at − created_at</td></tr>
+            <tr><td class="metric-label">CSAT Score</td><td>Manual from Richpanel</td><td style="text-align:center" class="warning">⚠️ Partial</td><td>satisfaction_rating field (sparse — not every ticket rated)</td></tr>
+            <tr><td class="metric-label">Misships Count</td><td>Manual tag counting</td><td style="text-align:center" class="highlight">✅ Yes</td><td>Count tickets with misship/mis tags</td></tr>
+            <tr><td class="metric-label">Damaged Count</td><td>Manual tag counting</td><td style="text-align:center" class="highlight">✅ Yes</td><td>Count tickets with damaged tags</td></tr>
+            <tr><td class="metric-label">OOS Count</td><td>"From Neal"</td><td style="text-align:center" class="highlight">✅ Yes</td><td>Count tickets with out-of-stock tag</td></tr>
+            <tr><td class="metric-label">Self-Service Rate</td><td>Manual from Richpanel</td><td style="text-align:center" class="warning">⚠️ Partial</td><td>scenario_name field present on self-service tickets</td></tr>
+            <tr><td class="metric-label">Agent Performance</td><td>Not tracked</td><td style="text-align:center" class="highlight">✅ New!</td><td>assignee_id + per-agent FRT/resolution</td></tr>
+            <tr><td class="metric-label">Tickets per 100 Orders</td><td>Not tracked</td><td style="text-align:center" class="highlight">✅ New!</td><td>Ticket count ÷ Shopify orders × 100</td></tr>
+            <tr><td class="metric-label">NPS</td><td>Manual (Retently?)</td><td style="text-align:center" class="negative">❌ No</td><td>Not in ticket data — likely separate NPS tool</td></tr>
+            <tr><td class="metric-label">CX Revenue</td><td>Manual from Richpanel</td><td style="text-align:center" class="negative">❌ No</td><td>Not in REST API — only in Richpanel dashboard analytics</td></tr>
+            <tr><td class="metric-label">Returns Count/$</td><td>Loop Returns</td><td style="text-align:center" class="negative">❌ No</td><td>Separate system — needs Loop Returns API</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Richpanel Setup Info -->
+<div class="section">
+    <h2><span class="icon">🔧</span> Richpanel Account Info (from API)</h2>
+    <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+        <div class="kpi">
+            <div class="label">Organization</div>
+            <div class="value" style="font-size:18px">printfresh941</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Support Agents</div>
+            <div class="value" style="font-size:18px">5 active</div>
+            <div class="trend">Katie, Eliza, Sarah, Valentina, Zarah</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Tags Configured</div>
+            <div class="value" style="font-size:18px">138</div>
+            <div class="trend">7 sizing, 8 fulfillment, 10 returns, 10 shipping</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Ticket # Range</div>
+            <div class="value" style="font-size:18px">#1 — #275,468</div>
+            <div class="trend">Sep 2024 → today (migrated from Gorgias)</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Channels</div>
+            <div class="value" style="font-size:18px">3</div>
+            <div class="trend">Email, Chat Widget, Instagram DM</div>
+        </div>
+        <div class="kpi">
+            <div class="label">API Rate Limit</div>
+            <div class="value" style="font-size:18px">300/min</div>
+            <div class="trend">REST API v1, key authenticated</div>
+        </div>
+    </div>
+</div>
+
+<!-- Notes -->
+<div class="notes">
+    <h3>📝 Notes & Observations</h3>
+    <ul>
+        <li><strong>CX Revenue methodology change (Sep 2025):</strong> Revenue dropped from $5.2M → $91K. Likely a reporting change — not an actual revenue collapse. Needs clarification from the CX team.</li>
+        <li><strong>Misship spike (Sep 2025):</strong> 512 misships = $87K cost, ~3x normal. Investigate root cause in Fulfil shipment data.</li>
+        <li><strong>Chat volume decline:</strong> 390 (Jan) → 60 (Dec) = -85%. Self-service absorbing chat queries since Oct launch.</li>
+        <li><strong>Email FRT improvement:</strong> 75 min → 20 min over the year. Best-in-class for DTC (industry avg: 4-12 hours).</li>
+        <li><strong>API key limitation:</strong> Current key can fetch individual tickets but not bulk-list. Backfill iterates by conversation number (~19 hrs for full history). A Graph API key (Settings → Advanced Settings → API Settings) may enable faster bulk queries.</li>
+        <li><strong>Data I can't automate:</strong> NPS (likely Retently), CX Revenue (Richpanel dashboard only), Returns (Loop Returns). These still need manual entry or separate API integrations.</li>
+    </ul>
+</div>
+
+<div style="text-align:center; color:var(--muted); font-size:11px; margin-top:24px; padding: 16px;">
+    Generated by Scout (PF Analyst) | Richpanel API + Historical Spreadsheet Data | Apr 21, 2026 05:24 AM
+</div>
+
+</body>
+</html>
